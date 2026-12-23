@@ -1,0 +1,24 @@
+@base = http://localhost:8080/api
+
+### Создать переговорную
+# @name room
+POST {{base}}/resources
+Content-Type: application/json
+
+{"name":"Аудитория 312","kind":"ROOM"}
+
+### Вставьте id из первого ответа в resourceId, если используете другую IDE
+@resourceId = {{room.response.body.$.id}}
+
+### Создать бронь. Повтор вернёт 409
+# @name booking
+POST {{base}}/reservations
+Content-Type: application/json
+
+{"resourceId":{{resourceId}},"owner":"Команда API","from":"2035-06-01T10:00:00Z","to":"2035-06-01T11:00:00Z"}
+
+### Свободные окна
+GET {{base}}/resources/{{resourceId}}/availability?from=2035-06-01T09:00:00Z&to=2035-06-01T12:00:00Z
+
+### Отменить
+DELETE {{base}}/reservations/{{booking.response.body.$.id}}
